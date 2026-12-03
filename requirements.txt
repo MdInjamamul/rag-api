@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+pydantic-settings
+python-multipart
+sqlalchemy
+psycopg[binary]
+redis
+qdrant-client
+google-genai
+pypdf
