@@ -18,3 +18,15 @@ def generate(
         config=types.GenerateContentConfig(system_instruction=system, temperature=0.2),
     )
     return res.text or ""
+
+def generate_json(prompt: str, schema):
+    res = client.models.generate_content(
+        model=settings.chat_model,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=schema,
+            temperature=0,
+        ),
+    )
+    return res.parsed

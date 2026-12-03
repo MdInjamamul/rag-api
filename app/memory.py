@@ -23,3 +23,18 @@ def add_messages(session_id: str, *messages: dict) -> None:
         r.rpush(key, json.dumps(message))
     r.ltrim(key, -MAX_MESSAGES, -1)
     r.expire(key, TTL_SECONDS)
+
+DRAFT_TTL = 60 * 60
+
+
+def get_draft(session_id: str) -> dict | None:
+    raw = r.get(f"booking:{session_id}")
+    return json.loads(raw) if raw else None
+
+
+def save_draft(session_id: str, draft: dict) -> None:
+    r.set(f"booking:{session_id}", json.dumps(draft), ex=DRAFT_TTL)
+
+
+def clear_draft(session_id: str) -> None:
+    r.delete(f"booking:{session_id}")
