@@ -13,4 +13,4 @@ class Settings(BaseSettings):
     database_url: str
 
 
-settings = Settings()
+settings = Settings()  # type: ignore[call-arg]  # values come from the environment

@@ -1,5 +1,6 @@
 import re
 
+from collections.abc import Callable
 
 def fixed_size(text: str, size: int = 800, overlap: int = 100) -> list[str]:
     if overlap >= size:
@@ -45,7 +46,10 @@ def by_paragraph(text: str, max_chars: int = 800) -> list[str]:
     return _pack(units, max_chars, "\n")
 
 
-CHUNKERS = {"fixed": fixed_size, "paragraph": by_paragraph}
+CHUNKERS: dict[str, Callable[[str], list[str]]] = {
+    "fixed": fixed_size,
+    "paragraph": by_paragraph,
+}
 
 
 def chunk_text(text: str, strategy: str) -> list[str]:

@@ -1,6 +1,8 @@
 import uuid
 from datetime import date, datetime, time, timezone
 
+from collections.abc import Iterator
+from sqlalchemy.orm import Session
 from sqlalchemy import Date, DateTime, Integer, String, Time, UniqueConstraint, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
@@ -49,6 +51,6 @@ def init_db() -> None:
     Base.metadata.create_all(engine)
 
 
-def get_session():
+def get_session() -> Iterator[Session]:
     with SessionLocal() as session:
         yield session
