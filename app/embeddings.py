@@ -21,7 +21,8 @@ def _embed_batch(texts: list[str], task_type: str, retries: int = 5) -> list[lis
                     "task_type": task_type,
                 },
             )
-            return [e.values for e in res.embeddings]
+            embeddings = res.embeddings or []
+            return [list(e.values or []) for e in embeddings]
         except errors.ClientError as exc:
             if exc.code != 429 or attempt == retries - 1:
                 raise

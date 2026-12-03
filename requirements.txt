@@ -10,3 +10,6 @@ google-genai
 pypdf
 
 pytest
+
+mypy
+httpx

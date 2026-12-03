@@ -1,7 +1,12 @@
+from typing import TypeVar
+
 from google.genai import types
+from pydantic import BaseModel
 
 from app.config import settings
 from app.gemini import client
+
+T = TypeVar("T", bound=BaseModel)
 
 
 def generate(
@@ -19,7 +24,8 @@ def generate(
     )
     return res.text or ""
 
-def generate_json(prompt: str, schema):
+
+def generate_json(prompt: str, schema: type[T]) -> T | None:
     res = client.models.generate_content(
         model=settings.chat_model,
         contents=prompt,
@@ -29,4 +35,5 @@ def generate_json(prompt: str, schema):
             temperature=0,
         ),
     )
-    return res.parsed
+    parsed = res.parsed
+    return parsed if isinstance(parsed, schema) else None
