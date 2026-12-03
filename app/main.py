@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.db import init_db
-from app.routers import ingest
+from app.routers import chat, ingest
 from app.vectorstore import ensure_collection
 
 
@@ -25,6 +25,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="RAG API", lifespan=lifespan)
 app.include_router(ingest.router)
+app.include_router(chat.router)
 
 
 @app.get("/health")

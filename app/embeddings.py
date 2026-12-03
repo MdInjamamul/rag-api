@@ -4,8 +4,9 @@ from google import genai
 from google.genai import errors
 
 from app.config import settings
+from app.gemini import client
 
-client = genai.Client(api_key=settings.gemini_api_key)
+
 BATCH_SIZE = 50
 
 
