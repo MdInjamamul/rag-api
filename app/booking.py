@@ -18,11 +18,18 @@ QUESTIONS = {
     "date": "Which date would you like? For example 2026-12-10 or next Monday.",
     "time": "What time works for you? For example 14:30.",
 }
+RETRY = {
+    "name": "I did not catch a name.",
+    "email": "That does not look like a valid email.",
+    "date": "I could not read that as a date.",
+    "time": "I could not read that as a time.",
+}
 
 
 class Extracted(BaseModel):
     wants_booking: bool
     cancel: bool
+    asks_question: bool
     name: str | None
     email: str | None
     date: str | None
@@ -44,6 +51,7 @@ A booking is already in progress: {booking_active}.
 Fill the fields from this message only. Never guess a value that was not given.
 - wants_booking: true if the user wants to book, schedule or arrange an interview
 - cancel: true if the user wants to stop or cancel the booking
+- asks_question: true if the message asks a question or makes a request unrelated to giving booking details
 - name and email: exactly as written
 - date: format YYYY-MM-DD, resolve words like tomorrow or next Friday using today
 - time: 24 hour format HH:MM
@@ -53,8 +61,8 @@ Message: {message}"""
     return generate_json(prompt, Extracted)
 
 
-def apply(draft: dict, ex: Extracted, today: date) -> list[str]:
-    errors = []
+def apply(draft: dict[str, str], ex: Extracted, today: date) -> list[str]:
+    errors: list[str] = []
     if ex.name and ex.name.strip():
         draft["name"] = ex.name.strip()
     if ex.email:
@@ -83,7 +91,7 @@ def apply(draft: dict, ex: Extracted, today: date) -> list[str]:
     return errors
 
 
-def _next_question(draft: dict) -> str:
+def _next_question(draft: dict[str, str]) -> str:
     missing = [f for f in FIELDS if f not in draft]
     return QUESTIONS[missing[0]] if missing else ""
 
@@ -108,14 +116,20 @@ def process(session_id: str, message: str, db: Session) -> Result | None:
 
     before = dict(draft)
     errors = apply(draft, ex, today)
-    if draft == before and not errors and not ex.wants_booking:
-        return Result(_next_question(draft), side_question=True)
-
     missing = [f for f in FIELDS if f not in draft]
+
+    if draft == before and not errors and not ex.wants_booking:
+        if ex.asks_question or not missing:
+            return Result(_next_question(draft), side_question=True)
+        return Result(f"{RETRY[missing[0]]} {QUESTIONS[missing[0]]}")
+
     if missing:
         save_draft(session_id, draft)
-        intro = "Sure, I can book that. " if not before and not errors else ""
-        return Result(" ".join(errors) + " " + intro + QUESTIONS[missing[0]])
+        parts = [*errors]
+        if not before and not errors:
+            parts.append("Sure, I can book that.")
+        parts.append(QUESTIONS[missing[0]])
+        return Result(" ".join(parts))
 
     day = date.fromisoformat(draft["date"])
     slot = datetime.strptime(draft["time"], "%H:%M").time()
