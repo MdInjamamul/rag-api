@@ -73,5 +73,4 @@ python -m mypy app
 - No auth, no rate limiting on the API itself
 - Bookings are saved without a final confirmation step and no email is sent
 - Dates use the server's timezone
-- Re-uploading a file creates a second copy of its vectors
 - Uploading a file with the same name replaces the earlier copy
