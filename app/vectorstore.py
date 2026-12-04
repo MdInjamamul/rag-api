@@ -5,6 +5,16 @@ from qdrant_client.models import Distance, PointStruct, VectorParams
 
 from app.config import settings
 
+from qdrant_client.models import (
+    Distance,
+    FieldCondition,
+    Filter,
+    FilterSelector,
+    MatchValue,
+    PointStruct,
+    VectorParams,
+)
+
 COLLECTION = "documents"
 qdrant = QdrantClient(url=settings.qdrant_url)
 
@@ -35,3 +45,13 @@ def upsert_chunks(
     ]
     for i in range(0, len(points), 100):
         qdrant.upsert(COLLECTION, points=points[i:i + 100])
+
+def delete_by_filename(filename: str) -> None:
+    qdrant.delete(
+        COLLECTION,
+        points_selector=FilterSelector(
+            filter=Filter(
+                must=[FieldCondition(key="filename", match=MatchValue(value=filename))]
+            )
+        ),
+    )
