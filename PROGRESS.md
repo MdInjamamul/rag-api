@@ -32,6 +32,7 @@ Stack: FastAPI, Qdrant, Postgres, Redis, Gemini (embedding 768 dim).
 - Chat model is gemini-3.5-flash-lite (2.5 flash is closed to new users)
 - Chunk strategies: "fixed" (800 chars, 100 overlap) and "paragraph" (max 800 chars)
 - A stale CHAT_MODEL env var in the terminal overrides .env, so check env vars when config looks ignored
+- Re-ingesting a filename deletes its old vectors and document row first.
 
 ---
 
